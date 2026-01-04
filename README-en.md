@@ -7,7 +7,7 @@
 <h1 align="center">Banana Paint Extension (BuildingAI Banana Paint)</h1>
 
 <p align="center">
-  <img src="https://img.shields.io/badge/version-1.0.1-blue.svg" alt="Version">
+  <img src="https://img.shields.io/badge/version-2.0.0-blue.svg" alt="Version">
   <img src="https://img.shields.io/badge/license-BuildingAI-green.svg" alt="License">
   <img src="https://img.shields.io/badge/Nuxt-3-00DC82.svg?logo=nuxt.js&logoColor=white" alt="Nuxt 3">
   <img src="https://img.shields.io/badge/NestJS-E0234E.svg?logo=nestjs&logoColor=white" alt="NestJS">
@@ -22,7 +22,7 @@
 </p>
 
 <p align="center">
-  <em>Supports prompt creation, custom styles, multi-image composition, product packaging, line art coloring, HD restoration, and various creative features</em>
+  <em>Supports prompt creation, custom styles, multi-image composition (up to 5 reference images), aspect ratio selection, async task generation, model-based points billing, watermark, and various creative features</em>
 </p>
 
 <p align="center">
@@ -117,9 +117,11 @@ Users don't need to master complex image processing or design skills. They can q
 |---------|-------------|
 | Text-to-Image | Enter Chinese or English prompts, and AI automatically generates corresponding images |
 | Image-to-Image | Upload reference images for style transfer, repainting, or HD restoration based on the original image |
-| Multi-Image Composition | Support combining two images for generation, such as product packaging, action imitation, portrait and background combination, etc. |
+| Multi-Image Composition | Support combining up to 5 reference images for generation, such as product packaging, action imitation, portrait and background combination, etc. |
 | Official Style Cases | Built-in various curated style cases, apply prompts and example images with one click |
 | Custom Styles | Support fully custom prompts and reference images to build your own painting style |
+| Aspect Ratio Selection | Support selecting common ratios (will be appended to the final prompt) |
+| Task Mode | Support both “sync generation (wait for result)” and “create task (return record ID immediately, async generation)” |
 
 ### Auxiliary Features
 
@@ -241,9 +243,10 @@ Path: `Console → Banana Paint → Configuration Management`
 
 | Configuration Item | Description |
 |-------------------|-------------|
-| Billing Mode | Whether to enable points billing or free experience |
-| Homepage Copy | Welcome message and description copy at the top of the homepage (such as "Welcome to Experience", "Same Capability", etc.) |
-| Model Configuration | Model name connected to the backend |
+| Secret Binding | Bind the platform secret configuration (used to read `apiKey/baseUrl`, etc.) |
+| Homepage Title | Homepage title is split into “before” and “after” parts for layout/operation flexibility |
+| Watermark | Whether to enable watermark on generated images |
+| Model Configuration | Maintain model list: model name, display name, enabled flag, points per generation (`0` means free) |
 
 #### 2. Style Case Management
 
@@ -252,6 +255,7 @@ Path: `Console → Banana Paint → Style Cases`
 - Add style cases: Configure name, description, prompts, example images, whether to display, etc.
 - Edit style cases: Update sort weight, description, and images.
 - Control display: Control whether a style is displayed on the frontend, sort priority, etc.
+- Batch operations: batch enable/disable and batch delete are supported.
 
 #### 3. Generation Records Management
 
@@ -265,9 +269,11 @@ Path: `Console → Banana Paint → Generation Records`
 
 ## Points System
 
-Banana Paint extension uses a points-based billing system (can be configured as free or paid mode by administrators):
+Banana Paint extension uses a points-based billing system (controlled by “model configuration”):
 
-- Administrators can uniformly adjust billing strategies in the backend to control overall costs and activity strategies.
+- Each model can configure points per generation via `pointsConsumption`.
+- When `pointsConsumption = 0`, the model is free.
+- The system checks user balance before generation; if insufficient, it returns “Insufficient points, please recharge and try again”.
 
 ---
 

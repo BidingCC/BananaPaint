@@ -7,7 +7,7 @@
 <h1 align="center">香蕉绘画插件 (BuildingAI Banana Paint)</h1>
 
 <p align="center">
-  <img src="https://img.shields.io/badge/version-1.0.1-blue.svg" alt="Version">
+  <img src="https://img.shields.io/badge/version-2.0.0-blue.svg" alt="Version">
   <img src="https://img.shields.io/badge/license-BuildingAI-green.svg" alt="License">
   <img src="https://img.shields.io/badge/Nuxt-3-00DC82.svg?logo=nuxt.js&logoColor=white" alt="Nuxt 3">
   <img src="https://img.shields.io/badge/NestJS-E0234E.svg?logo=nestjs&logoColor=white" alt="NestJS">
@@ -22,7 +22,7 @@
 </p>
 
 <p align="center">
-  <em>支持提示词创作、自定义风格、多图组合、商品包装、线稿上色、高清修复等多种创意玩法</em>
+  <em>支持提示词创作、自定义风格、多图组合（最多 5 张参考图）、比例选择、异步任务生成、按模型积分计费、图片水印等多种创意玩法</em>
 </p>
 
 <p align="center">
@@ -117,9 +117,11 @@ BuildingAI Banana Paint 是一款集成于 BuildingAI 平台的 AI 图像生成�
 |------|------|
 | 文本生成图片 (Text-to-Image) | 输入中文或英文提示词，由 AI 自动生成对应图像 |
 | 图像生成图片 (Image-to-Image) | 上传参考图片，基于原图进行风格迁移、重绘或高清修复 |
-| 多图组合能力 | 支持两张图片组合生成，如商品包装、动作模仿、人像与背景组合等 |
+| 多图组合能力 | 支持最多 5 张参考图组合生成，如商品包装、动作模仿、人像与背景组合等 |
 | 官方风格案例 | 内置多种精选风格案例，一键套用提示词与示例图 |
 | 自定义风格 | 支持完全自定义提示词与参考图，搭建属于自己的绘画风格 |
+| 比例选择 | 支持选择常用图片比例（会追加到最终提示词中） |
+| 任务模式 | 支持“同步生成（等待结果）”与“创建任务（立即返回记录ID，异步生成）”两种模式 |
 
 ### 辅助功能
 
@@ -241,9 +243,10 @@ sequenceDiagram
 
 | 配置项 | 说明 |
 |--------|------|
-| 计费模式 | 是否启用积分计费或免费体验|
-| 首页文案 | 首页顶部欢迎语与说明文案（如「欢迎体验」「同款能力」等） |
-| 模型配置 | 后端对接的模型名称 |
+| 密钥绑定 | 绑定平台的密钥配置（用于读取 `apiKey/baseUrl` 等） |
+| 首页标题 | 首页标题拆分为前半部与后半部（便于样式排版与运营文案调整） |
+| 图片水印 | 是否启用生成图片水印 |
+| 模型配置 | 维护模型列表：模型名、前台显示名、是否启用、每次生成积分消耗（0 表示免费） |
 
 #### 2. 风格案例管理
 
@@ -252,6 +255,7 @@ sequenceDiagram
 - 新增风格案例：配置名称、简介、提示词、示例图片、是否展示等。
 - 编辑风格案例：更新排序权重、描述与图片。
 - 控制展示：控制某个风格是否在前台展示、排序优先级等。
+- 批量操作：支持批量启用/禁用、批量删除。
 
 #### 3. 生成记录管理
 
@@ -265,9 +269,11 @@ sequenceDiagram
 
 ## 积分体系
 
-香蕉绘画插件采用积分制计费（可由管理员配置为免费或收费模式）：  
+香蕉绘画插件采用积分制计费（按“模型配置”维度控制）：  
 
-- 管理员可在后台统一调整计费策略，以便控制整体成本与活动策略。
+- 每个模型可配置单次生成所需积分 `pointsConsumption`。
+- 当 `pointsConsumption = 0` 时，表示该模型免费。
+- 用户发起生成前会校验积分余额，不足时会提示“积分不足，请充值后重试”。
 
 ---
 
